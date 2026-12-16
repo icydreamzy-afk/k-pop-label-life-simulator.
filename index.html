@@ -83,7 +83,17 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:20px}
 <div id="dayTransition" aria-hidden="true"><div class="transition-box"><div class="transition-label" id="transitionLabel">UM NOVO DIA COMEÇA</div><div class="transition-date" id="transitionDate">02/01/2027</div><div class="transition-line"></div><p id="transitionMessage" class="muted">Novas oportunidades aguardam.</p></div></div>
 <footer>K-POP LABEL LIFE SIMULATOR · VERSÃO 0.3</footer><div id="toast"></div>
 <script>
-let state=JSON.parse(localStorage.getItem('kpopLabelSave')||'null');let selectedGroup=null;let advancing=false;
+let state=null;let saveLoadError=false;let rawPreviousSave=null;
+try{
+ rawPreviousSave=localStorage.getItem('kpopLabelSave');
+ state=rawPreviousSave?JSON.parse(rawPreviousSave):null;
+}catch(error){
+ saveLoadError=true;
+ try{
+  if(rawPreviousSave!==null&&!localStorage.getItem('kpopLabelSave_backup'))localStorage.setItem('kpopLabelSave_backup',rawPreviousSave);
+ }catch(backupError){}
+}
+let selectedGroup=null;let advancing=false;
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function dateString(s=state){return String(s.day).padStart(2,'0')+'/'+String(s.month).padStart(2,'0')+'/'+s.year;}
@@ -118,4 +128,4 @@ let val=id=>Math.max(0,Math.min(100,Number(document.getElementById(id).value)||0
 g.roster.push({stage,real:document.getElementById('mReal').value.trim(),age:document.getElementById('mAge').value,nation:document.getElementById('mNation').value.trim(),position:document.getElementById('mPosition').value.trim(),vocal:val('mVocal'),dance:val('mDance'),rap:val('mRap'),pop:val('mPop'),performance:Math.round((val('mVocal')+val('mDance'))/2),fatigue:0});
 state.history.push(stage+' entrou para o grupo '+g.name+'.');['mStage','mReal','mAge','mNation','mPosition'].forEach(id=>document.getElementById(id).value='');save();notify('Integrante adicionada!');}
 function removeMember(i){if(!confirm('Remover esta integrante do grupo?'))return;let g=state.groups[selectedGroup];let m=g.roster.splice(i,1)[0];state.history.push(m.stage+' foi removida do grupo '+g.name+'.');save();notify('Integrante removida.');}
-function updateTrainingPreview(){let groupName=document.getElementById('trainingGroup').value;let g=state.groups.find(x=>x.name===groupName);let roster=g?.roster||[];let cost=roster.length?250+75*roster.length:0;document.getElementById('trainingCost').textContent=money(cost);let avg=roster.length?Math.round(roster.reduce((a,m)=>a+(m.fatigue||0),0)/roster.length):0;document.getElementById('fatigueAverage').textContent=avg+'/100';document.getElementById('trainingRoster').innerHTML=roster.map(m=>`<div class="member"><div class="row"><b>${safe(m.stage)}</b><span class="tag">Fadiga ${m.fatigue||0}/100</span></div><div class="stats" style="margin-top:9px"><div class="stat"><span>VOCAL</span><strong>${m.vocal}</strong></
+function updateTrainingPreview(){let groupName=document.getElementById('trainingGroup').value;let g=state.groups.find(x=>x.name===groupName);let roster=g?.roster||[];let cost=roster.length?250+75*roster.length:0;document.getElementById('trainingCost').textContent=money(cost);let avg=roster.length?Math.round(roster.reduce((a,m)=>a+(m.fatigue||0),0)/roster.length):0;document.getElementById('fatigueAvera
