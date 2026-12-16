@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-Pop Label Life Simulator</title>
+<style>
+:root {
+  --bg:#100d12; --panel:#1c1720; --panel2:#251d29;
+  --pink:#d78ba9; --gold:#d6b77a; --text:#f7edf2;
+  --muted:#a99ba5; --line:#382b39; --green:#83c6a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#1b131b;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:3px;color:var(--pink)}
+h1{font-size:22px;margin:8px 0 3px}
+header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 14px}
+h3{font-size:14px;margin:0 0 8px}
+small,.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);padding:13px;border-radius:10px}
+.stat span{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:18px;margin-top:7px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:15px}
+button{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:11px 8px;font-size:12px;cursor:pointer}
+button.active,.primary{background:#77465f;border-color:#a96b88}
+button:active{opacity:.75}
+input,select{width:100%;padding:12px;border-radius:9px;background:#120f15;border:1px solid var(--line);color:white;margin:7px 0 13px}
+label{font-size:12px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#382536;color:#edb4ca}
+.good{color:var(--green)}
+button.wide{width:100%;margin-top:8px}
+#toast{position:fixed;bottom:18px;left:5%;width:90%;background:#493044;padding:13px;border-radius:10px;text-align:center;display:none}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ENTERTAINMENT MANAGEMENT SIMULATOR</div>
+  <h1>K-POP LABEL LIFE SIMULATOR</h1>
+  <p>Build your label. Create your legacy.</p>
+</header>
+<main>
+  <section id="setup" class="card">
+    <h2>Bem-vindo à indústria K-pop!</h2>
+    <p class="muted">Sua carreira começa agora. Crie sua própria empresa de entretenimento.</p>
+    <label>Nome da sua gravadora</label>
+    <input id="labelName" placeholder="Ex.: LS Studio">
+    <label>Orçamento inicial (US$)</label>
+    <select id="budget">
+      <option value="50000">Pequena — US$ 50.000</option>
+      <option value="150000">Média — US$ 150.000</option>
+      <option value="500000">Grande — US$ 500.000</option>
+    </select>
+    <button class="primary wide" onclick="startGame()">CRIAR MINHA GRAVADORA</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="card">
+      <div class="row">
+        <div><div class="brand">PAINEL DA EMPRESA</div><h2 id="companyTitle">Minha gravadora</h2></div>
+        <span class="tag">EM ATIVIDADE</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>CAIXA DISPONÍVEL</span><strong id="cash">$0</strong></div>
+        <div class="stat"><span>DATA DA SIMULAÇÃO</span><strong id="date">01/01/2027</strong></div>
+        <div class="stat"><span>GRUPOS</span><strong id="groupCount">0</strong></div>
+        <div class="stat"><span>REPUTAÇÃO</span><strong id="reputation">10/100</strong></div>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active" onclick="showTab('home',this)">Início</button>
+      <button onclick="showTab('groups',this)">Grupos</button>
+      <button onclick="showTab('music',this)">Música</button>
+      <button onclick="showTab('charts',this)">Charts</button>
+      <button onclick="showTab('finance',this)">Financeiro</button>
+      <button onclick="showTab('news',this)">Notícias</button>
+      <button onclick="showTab('history',this)">Histórico</button>
+      <button onclick="showTab('settings',this)">Opções</button>
+    </nav>
+
+    <div id="home" class="tab">
+      <div class="card">
+        <h2>Resumo diário</h2>
+        <p id="welcome" class="muted">Sua jornada na indústria começa hoje.</p>
+        <button class="primary wide" onclick="nextDay()">AVANÇAR PARA O PRÓXIMO DIA →</button>
+      </div>
+      <div class="card">
+        <h2>Atividades da empresa</h2>
+        <div id="activity">Nenhuma atividade registrada.</div>
+      </div>
+    </div>
+
+    <div id="groups" class="tab" hidden>
+      <div class="card">
+        <h2>Criar novo grupo</h2>
+        <label>Nome do grupo</label>
+        <input id="groupName" placeholder="Nome artístico">
+        <label>Número de integrantes</label>
+        <select id="members">
+          <option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+        </select>
+        <label>Conceito</label>
+        <select id="concept">
+          <option>R&B / Mature</option><option>Girl Crush</option>
+          <option>Fresh / Youthful</option><option>Elegant</option>
+          <option>Dark / Experimental</option><option>Pop / Dance</option>
+        </select>
+        <button class="primary wide" onclick="createGroup()">CRIAR GRUPO</button>
+      </div>
+      <div class="card"><h2>Meus grupos</h2><div id="groupList">Nenhum grupo criado.</div></div>
+    </div>
+
+    <div id="music" class="tab" hidden>
+      <div class="card">
+        <h2>Novo lançamento</h2>
+        <label>Grupo</label><select id="releaseGroup"></select>
+        <label>Nome da música</label><input id="songName" placeholder="Título da faixa">
+        <label>Tipo de lançamento</label>
+        <select id="releaseType"><option>Digital Single</option><option>Single Album</option><option>Mini Album</option><option>Full Album</option></select>
+        <button class="primary wide" onclick="releaseMusic()">REGISTRAR LANÇAMENTO</button>
+      </div>
+      <div class="card"><h2>Discografia</h2><div id="releaseList">Nenhum lançamento.</div></div>
+    </div>
+
+    <div id="charts" class="tab" hidden>
+      <div class="card">
+        <h2>Charts da indústria</h2>
+        <p class="muted">Os rankings desta primeira versão são demonstrativos e serão substituídos pelo sistema completo de simulação.</p>
+        <div class="item">Melon TOP100 <span class="tag">A implementar</span></div>
+        <div class="item">Bugs <span class="tag">A implementar</span></div>
+        <div class="item">Genie <span class="tag">A implementar</span></div>
+        <div class="item">Spotify Global <span class="tag">A implementar</span></div>
+        <div class="item">iChart / PAK <span class="tag">A implementar</span></div>
+      </div>
+    </div>
+
+    <div id="finance" class="tab" hidden>
+      <div class="card">
+        <h2>Financeiro</h2>
+        <div class="stat"><span>CAIXA ATUAL</span><strong id="cash2">$0</strong></div>
+        <label>Descrição da movimentação</label><input id="expenseName" placeholder="Ex.: Produção de MV">
+        <label>Valor em dólares</label><input id="expenseValue" type="number" min="0" placeholder="1000">
+        <button class="primary wide" onclick="addExpense()">REGISTRAR DESPESA</button>
+        <h3 style="margin-top:20px">Movimentações</h3><div id="transactions">Nenhuma movimentação.</div>
+      </div>
+    </div>
+
+    <div id="news" class="tab" hidden>
+      <div class="card"><h2>Notícias da indústria</h2><p class="muted">Os acontecimentos aleatórios serão gerados conforme sua carreira avançar.</p><div id="newsList">Nenhuma notícia por enquanto.</div></div>
+    </div>
+
+    <div id="history" class="tab" hidden>
+      <div class="card"><h2>Histórico da carreira</h2><div id="historyList">Sua história começa hoje.</div></div>
+    </div>
+
+    <div id="settings" class="tab" hidden>
+      <div class="card">
+        <h2>Dados salvos</h2>
+        <p class="muted">O progresso é salvo automaticamente neste navegador.</p>
+        <button class="wide" onclick="exportSave()">EXPORTAR SALVAMENTO</button>
+        <button class="wide" onclick="resetGame()">REINICIAR CARREIRA</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>K-POP LABEL LIFE SIMULATOR · VERSÃO 0.1</footer>
+<div id="toast"></div>
+<script>
+let state=JSON.parse(localStorage.getItem('kpopLabelSave')||'null');
+let activeTab='home';
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+function save(){localStorage.setItem('kpopLabelSave',JSON.stringify(state));render()}
+function startGame(){
+ const name=document.getElementById('labelName').value.trim();
+ if(!name)return notify('Digite o nome da sua gravadora.');
+ state={company:name,cash:Number(document.getElementById('budget').value),day:1,month:1,year:2027,reputation:10,groups:[],releases:[],transactions:[],history:['A gravadora '+name+' foi fundada.'],news:[]};
+ save();notify('Sua gravadora foi criada!');
+}
+function render(){
+ if(!state)return;
+ document.getElementById('setup').hidden=true;
+ document.getElementById('game').hidden=false;
+ document.getElementById('companyTitle').textContent=state.company;
+ document.getElementById('cash').textContent=money(state.cash);
+ document.getElementById('cash2').textContent=money(state.cash);
+ document.getElementById('date').textContent=String(state.day).padStart(2,'0')+'/'+String(state.month).padStart(2,'0')+'/'+state.year;
+ document.getElementById('groupCount').textContent=state.groups.length;
+ document.getElementById('reputation').textContent=state.reputation+'/100';
+ document.getElementById('groupList').innerHTML=state.groups.map(g=>`<div class="item"><b>${safe(g.name)}</b><br><small>${g.members} integrantes · ${safe(g.concept)}</small></div>`).join('')||'Nenhum grupo criado.';
+ document.getElementById('releaseGroup').innerHTML=state.groups.map(g=>`<option>${safe(g.name)}</option>`).join('');
+ document.getElementById('releaseList').innerHTML=state.releases.map(r=>`<div class="item"><b>${safe(r.song)}</b><br><small>${safe(r.group)} · ${safe(r.type)} · ${r.date}</small></div>`).join('')||'Nenhum lançamento.';
+ document.getElementById('transactions').innerHTML=state.transactions.map(t=>`<div class="item">${safe(t.name)} <span style="float:right">${money(t.value)}</span></div>`).join('')||'Nenhuma movimentação.';
+ document.getElementById('historyList').innerHTML=state.history.slice().reverse().map(x=>`<div class="item">${safe(x)}</div>`).join('');
+ document.getElementById('newsList').innerHTML=state.news.map(x=>`<div class="item">${safe(x)}</div>`).join('')||'Nenhuma notícia por enquanto.';
+ document.getElementById('welcome').textContent='Bem-vindo à '+state.company+'. Administre sua empresa e construa seu império musical.';
+}
+function createGroup(){
+ const name=document.getElementById('groupName').value.trim();
+ if(!name)return notify('Digite o nome do grupo.');
+ if(state.groups.some(g=>g.name.toLowerCase()===name.toLowerCase()))return notify('Esse grupo já existe.');
+ state.groups.push({name,members:Number(document.getElementById('members').value),concept:document.getElementById('concept').value});
+ state.history.push('O grupo '+name+' foi criado.');
+ document.getElementById('groupName').value='';save();notify('Grupo criado!');
+}
+function releaseMusic(){
+ const group=document.getElementById('releaseGroup').value;
+ const song=document.getElementById('songName').value.trim();
+ if(!group)return notify('Crie um grupo primeiro.');
+ if(!song)return notify('Digite o título da música.');
+ state.releases.push({group,song,type:document.getElementById('releaseType').value,date:document.getElementById('date').textContent});
+ state.history.push(group+' registrou o lançamento de '+song+'.');
+ document.getElementById('songName').value='';save();notify('Lançamento registrado!');
+}
+function addExpense(){
+ const name=document.getElementById('expenseName').value.trim(),value=Number(document.getElementById('expenseValue').value);
+ if(!name||!value||value<=0)return notify('Informe uma descrição e um valor válido.');
+ if(value>state.cash)return notify('Saldo insuficiente. Despesa não registrada.');
+ state.cash-=value;state.transactions.push({name,value:-value});state.history.push('Despesa: '+name+' — '+money(value));
+ document.getElementById('expenseName').value='';document.getElementById('expenseValue').value='';save();notify('Despesa registrada.');
+}
+function nextDay(){
+ const days=new Date(state.year,state.month-1,state.day+1);
+ state.day=days.getDate();state.month=days.getMonth()+1;state.year=days.getFullYear();
+ state.history.push('Dia avançado: '+document.getElementById('date').textContent);
+ if(state.cash<=0){state.cash=0;state.history.push('A empresa entrou em falência.');notify('Falência: caixa zerado!');}
+ else notify('Um novo dia começou!');
+ save();
+}
+function showTab(id,button){
+ document.querySelectorAll('.tab').forEach(x=>x.hidden=true);
+ document.getElementById(id).hidden=false;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');activeTab=id;
+}
+function notify(msg){
+ const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+ setTimeout(()=>t.style.display='none',2600);
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function resetGame(){if(confirm('Tem certeza que deseja apagar sua carreira?')){localStorage.removeItem('kpopLabelSave');location.reload();}}
+function exportSave(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kpop-label-save.json';a.click();URL.revokeObjectURL(a.href);
+}
+if(state)render();
+</script>
+</body>
+</html>
